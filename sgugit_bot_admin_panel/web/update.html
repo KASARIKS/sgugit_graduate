@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование специальности</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 40px;
+        }
+
+        .container {
+            width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2d89ef;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1b5fbf;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Редактирование специальности</h2>
+
+    <form id="editForm">
+
+        <!-- 1 -->
+        <div class="form-group">
+            <label>Название специальности</label>
+            <input type="text" name="specialityName"
+                   value="Информационные системы и технологии">
+        </div>
+
+        <!-- 2 -->
+        <div class="form-group">
+            <label>Институт</label>
+            <select name="institute">
+                <option>ИГиМ</option>
+                <option>ИКиП</option>
+                <option>ИОиТИБ</option>
+            </select>
+        </div>
+
+        <!-- 3 -->
+        <div class="form-group">
+            <label>Квалификация</label>
+            <select name="qualification">
+                <option>Бакалавр</option>
+                <option>Магистр</option>
+                <option>Специалитет</option>
+            </select>
+        </div>
+
+        <!-- 4 -->
+        <div class="form-group">
+            <label>Форма обучения</label>
+            <select name="educationForm">
+                <option>Очная</option>
+                <option>Заочная</option>
+                <option>Очно-заочная</option>
+            </select>
+        </div>
+
+        <!-- 5 -->
+        <div class="form-group">
+            <label>Продолжительность обучения в годах</label>
+            <input type="number" name="duration" min="1" step="1" value="4">
+        </div>
+
+        <!-- 6 -->
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="budget" checked>
+            <label for="budget">Наличие бюджетных мест</label>
+        </div>
+
+        <!-- 7 -->
+        <div class="form-group">
+            <label>
+                Стоимость для обучающихся по контракту
+                на первом курсе (в год) за 2026-2027 год
+            </label>
+
+            <input type="number" name="cost" value="150000">
+        </div>
+
+        <!-- 8 -->
+        <div class="form-group">
+            <label>Выпускающая кафедра</label>
+
+            <select name="department">
+                <option>Кафедра высшей математики</option>
+                <option>Кафедра геоматики и инфраструктуры недвижимости</option>
+                <option>Кафедра инженерной геодезии и маркшейдерского дела</option>
+                <option>Кафедра информационной безопасности</option>
+                <option>Кафедра кадастра и территориального планирования</option>
+                <option>Кафедра картографии и геоинформатики</option>
+                <option>Кафедра космической и физической геодезии</option>
+                <option>Кафедра правовых и социальных наук</option>
+                <option selected>Кафедра прикладной информатики и информационных систем</option>
+                <option>Кафедра специальных устройств, инноватики и метрологии</option>
+                <option>Кафедра техносферной безопасности</option>
+                <option>Кафедра физики</option>
+                <option>Кафедра физической культуры</option>
+                <option>Кафедра фотограмметрии и дистанционного зондирования</option>
+                <option>Кафедра фотоники и приборостроения</option>
+                <option>Кафедра цифровой экономики и менеджмента</option>
+                <option>Кафедра экологии и природопользования</option>
+                <option>Кафедра юриспруденции</option>
+                <option>Кафедра языковой подготовки и межкультурных коммуникаций</option>
+            </select>
+        </div>
+
+        <!-- 9 -->
+        <div class="form-group">
+            <label>Вступительный экзамен ЕГЭ</label>
+
+            <select name="exam">
+                <option>Физика</option>
+                <option>Информатика</option>
+                <option>Математика</option>
+                <option>География</option>
+                <option>Обществознание</option>
+                <option>История</option>
+                <option>Химия</option>
+            </select>
+        </div>
+
+        <!-- 10 -->
+        <div class="form-group">
+            <label>Проходные баллы ЕГЭ за 2025 год</label>
+            <input type="number" name="passingScore" value="180">
+        </div>
+
+        <button type="submit">Сохранить</button>
+
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById('editForm');
+
+    form.onsubmit = (e) => {
+        e.preventDefault();
+
+        alert('Данные специальности успешно сохранены');
+
+        window.location.href = '/';
+    };
+</script>
+
+</body>
+</html>

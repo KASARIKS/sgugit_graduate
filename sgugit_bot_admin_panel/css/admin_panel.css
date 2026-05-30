@@ -1,0 +1,131 @@
+body {
+    background-color: rgb(24, 24, 24);
+    color: rgb(180, 180, 180);
+    font-size: 30px;
+    font-family: sans-serif;
+}
+
+.specialties-list {
+    display: flex;
+    justify-content: center;
+    font-size: 30px;
+    border-radius: 5px;
+    /* margin-left: -45px; */
+}
+
+.specialties-list button {
+    font-size: 30px;
+    border-style: none;
+    border-radius: 5px;
+    outline: none;
+    background-color: rgb(70, 67, 60);
+    color: rgb(180, 180, 180);
+    height: 45px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.add-specialty-form {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 5px;
+}
+
+.sign-out-form {
+    display: flex;
+    justify-content: center;
+}
+
+input {
+    background-color: rgb(70, 67, 60);
+    font-size: 30px;
+    border-style: none;
+    border-radius: 5px;
+    height: 45px;
+    color: rgb(180, 180, 180);
+    outline: none;
+    /* padding: 0 10px 0 10px; */
+}
+
+body.light-theme {
+    background-color: rgb(240, 240, 240);
+    color: rgb(30, 30, 30);
+}
+
+body.light-theme input,
+body.light-theme .specialties-list button {
+    background-color: rgb(220, 220, 220);
+    color: rgb(30, 30, 30);
+}
+
+.theme-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 20px;
+    padding: 8px 12px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: rgb(70, 67, 60);
+    color: rgb(180, 180, 180);
+}
+
+body.light-theme .theme-btn {
+    background-color: rgb(220, 220, 220);
+    color: rgb(30, 30, 30);
+}
+
+.modal {
+    display: none;              /* 🔥 важно: скрыта по умолчанию */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.7);
+
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.open {
+    display: flex;
+}
+
+.modal-content {
+    background-color: rgb(24, 24, 24);
+    color: rgb(180, 180, 180);
+
+    width: 500px;
+    max-width: 90%;
+
+    max-height: 85vh;      /* 🔥 ключевое исправление */
+    overflow-y: auto;      /* прокрутка внутри */
+
+    padding: 20px;
+    border-radius: 10px;
+}
+
+body.light-theme .modal-content {
+    background-color: white;
+    color: black;
+}
+
+#closeModal {
+    float: right;
+    cursor: pointer;
+    font-size: 30px;
+}
+
+.theme-btn {
+    font-size: 20px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+
+    background-color: rgb(70, 67, 60);
+    color: rgb(180, 180, 180);
+}

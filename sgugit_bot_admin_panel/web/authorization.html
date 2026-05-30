@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style>
+body {
+    background-color: rgb(180, 180, 180);
+    color: rgb(24, 24, 24);
+    font-size: 30px;
+    font-family: sans-serif;
+}
+
+.authorization-form {
+    display: flex;
+    justify-content: center;
+}
+
+input {
+    font-size: 30px;
+    border-style: none;
+    border-radius: 5px;
+    height: 45px;
+    color: rgb(70, 67, 60);
+    outline: none;
+    padding: 0 10px 0 10px;
+}
+    </style>
+    <div class="authorization-form">
+        <form action="/authorization" method="post" autocomplete="off">
+            <span class="test">Login: </span>
+            <input name="login" type="text" style="margin-left: 59px; margin-bottom: 5px;"/>
+            <br/>
+            <span>Password: </span>
+            <input name="password" type="text"/>
+            <input type="submit" value="Sign In"/>
+        </form>
+    </div>
+</body>
+</html>

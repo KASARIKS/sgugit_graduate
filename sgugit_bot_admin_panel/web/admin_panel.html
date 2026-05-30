@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/admin_panel.css">
+</head>
+
+<body>
+    <button id="themeToggle" class="theme-btn">
+        Тема
+    </button>
+
+    <button id="langToggle" class="theme-btn" style="top: 55px;">
+        🇬🇧 EN
+    </button>
+
+    <div class="specialties-list">
+        <ul id="specialties" style="list-style-type: none;"></ul>
+    </div>
+
+    <div class="add-specialty-form">
+        <form action="/addspecialty" method="post" autocomplete="off" onsubmit="addLog('Added specialty')">
+            <span id="nameLabel" style="margin-left: 335px;">Name: </span>
+            <input type="text" name="name" style="margin-bottom: 5px;"/>
+            <br/>
+            <span id="subjectsLabel">Specialties(splited by common): </span>
+            <input type="text" name="subjects" />
+            <br />
+            <input id="addBtn" type="submit" value="Add specialty" style="width: 400px;" />
+        </form>
+    </div>
+    <div class="add-specialty-form">
+        <form action="/unauthorization" method="post" autocomplete="off" onsubmit="addLog('Signed out')">
+            <div style="visibility: hidden; height: 0;">
+                <span >Specialties(splited by common): </span>
+                <input type="text" name="subjects" />
+            </div>
+            <input id="signoutBtn" type="submit" value="Sign out" style="width: 400px;"/>
+        </form>
+    </div>
+    <button id="statsBtn" class="theme-btn" style="top: 100px;">
+        📊 Statistics
+    </button>
+    <button id="logsBtn" class="theme-btn" style="top: 145px;">
+        📜 Logs
+    </button>
+    <div id="statsModal" class="modal">
+    <div class="modal-content">
+        <span id="closeModal">&times;</span>
+        <h2 id="statsTitle">Statistics</h2>
+
+        <div id="statsContent"></div>
+    </div>
+</div>
+
+    <script>
+        const langBtn = document.getElementById('langToggle');
+
+        // словарь переводов
+        const translations = {
+            en: {
+                delete: "Delete",
+                upload: "Upload Contest List",
+                add: "Add specialty",
+                name: "Name:",
+                subjects: "Specialties(splited by common):",
+                signout: "Sign out",
+                stats: "Statistics",
+                download: "Download Contest List"
+            },
+            ru: {
+                delete: "Удалить",
+                upload: "Загрузить конкурсный список",
+                add: "Добавить специальность",
+                name: "Название:",
+                subjects: "Предметы (через запятую):",
+                signout: "Выйти",
+                stats: "Статистика",
+                download: "Скачать конкурсный список"
+            }
+        };
+
+        function addLog(action) {
+            const logs = JSON.parse(localStorage.getItem('logs') || '[]');
+
+            logs.push({
+                user: 'first_admin',
+                action: action,
+                time: new Date().toLocaleString()
+            });
+
+            localStorage.setItem('logs', JSON.stringify(logs));
+        }
+
+        // применяем язык
+        function applyLanguage(lang) {
+            localStorage.setItem('lang', lang);
+
+            // кнопка
+            langBtn.textContent = lang === 'ru' ? '🇷🇺 RU' : '🇬🇧 EN';
+
+            // формы
+            const addBtn = document.getElementById('addBtn');
+            const signoutBtn = document.getElementById('signoutBtn');
+
+            const statsBtn = document.getElementById('statsBtn');
+            if (statsBtn) statsBtn.textContent = lang === 'ru' ? '📊 Статистика' : '📊 Statistics';
+
+            const logsBtn = document.getElementById('logsBtn');
+            if (logsBtn) logsBtn.textContent = lang === 'ru' ? '📜 Логи' : '📜 Logs';
+
+            if (addBtn) addBtn.value = translations[lang].add;
+            if (signoutBtn) signoutBtn.value = translations[lang].signout;
+
+            const spans = document.querySelectorAll('.add-specialty-form span');
+            if (spans[0]) spans[0].textContent = translations[lang].name + ' ';
+            if (spans[1]) spans[1].textContent = translations[lang].subjects + ' ';
+
+            // обновляем список (кнопки внутри)
+            fetch('http://localhost/getspecialties')
+                .then(res => res.json())
+                .then(data => {
+                    const ul = document.getElementById('specialties');
+                    ul.innerHTML = '';
+
+                    data.forEach(item => {
+                        const li = document.createElement('li');
+
+                        const subjects = (item.Subjects && item.Subjects.subjects)
+                            ? item.Subjects.subjects.join(', ')
+                            : '';
+
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.textContent = translations[lang].delete;
+
+                        deleteBtn.onclick = () => {
+                            addLog('Deleted specialty: ' + item.Name);
+                            fetch(`http://localhost/deletespecialty?name=${encodeURIComponent(item.Name)}`, {
+                                method: 'DELETE'
+                            })
+                                .then(res => {
+                                    if (res.ok) li.remove();
+                                });
+                        };
+
+                        const uploadBtn = document.createElement('button');
+                        uploadBtn.textContent = translations[lang].upload;
+                        uploadBtn.style.marginLeft = '5px';
+
+                        uploadBtn.onclick = () => {
+                            addLog('Uploaded file for: ' + item.Name);
+                            const fileInput = document.createElement('input');
+                            fileInput.type = 'file';
+                            fileInput.accept = '.htm,.html';
+
+                            fileInput.onchange = () => {
+                                const file = fileInput.files[0];
+                                if (!file) return;
+
+                                const formData = new FormData();
+                                formData.append('file', file);
+                                formData.append('specialty', item.Name);
+
+                                fetch('http://localhost/addcontestlist', {
+                                    method: 'POST',
+                                    body: formData
+                                }).then(() => {
+                                    alert(translations[lang].upload + ': ' + item.Name);
+                                });
+                            };
+
+                            fileInput.click();
+                        };
+
+                        const downloadBtn = document.createElement('button');
+                        downloadBtn.textContent = lang === 'ru' ? 'Скачать конкурсный список' : 'Download Contest List';
+                        downloadBtn.style.marginLeft = '5px';
+
+                        downloadBtn.onclick = () => {
+                            addLog('Downloaded file for: ' + item.Name);
+                            const fileName = 'картография и геоинформатика.htm';
+
+                            const link = document.createElement('a');
+                            link.href = `/documents/${fileName}`;
+                            link.download = fileName;
+
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                        };
+
+                        const editBtn = document.createElement('button');
+                        editBtn.textContent = lang === 'ru' ? 'Редактировать' : 'Edit';
+                        editBtn.style.marginLeft = '5px';
+
+                        editBtn.onclick = () => {
+                            addLog('Opened edit page for: ' + item.Name);
+                            window.location.href = `/updatespecialty`;
+                        };
+
+                        li.innerHTML = `<strong>${item.Name}</strong><br><small>${subjects}</small><br/>`;
+                        li.appendChild(deleteBtn);
+                        li.appendChild(uploadBtn);
+                        li.appendChild(downloadBtn);
+                        li.appendChild(editBtn);
+                        li.style.marginBottom = '15px';
+
+                        ul.appendChild(li);
+                    });
+                });
+
+                const nameLabel = document.getElementById('nameLabel');
+                const subjectsLabel = document.getElementById('subjectsLabel');
+
+                // компенсация смещения
+                if (lang === 'ru') {
+                    if (nameLabel) nameLabel.style.marginLeft = '280px';
+                    if (subjectsLabel) subjectsLabel.style.marginLeft = '40px';
+
+                    if (addBtn) addBtn.style.marginLeft = '10px';
+                    if (signoutBtn) signoutBtn.style.marginLeft = '10px';
+                } else {
+                    if (nameLabel) nameLabel.style.marginLeft = '335px';
+                    if (subjectsLabel) subjectsLabel.style.marginLeft = '0px';
+
+                    if (addBtn) addBtn.style.marginLeft = '0px';
+                    if (signoutBtn) signoutBtn.style.marginLeft = '0px';
+                }
+        }
+
+        // загрузка языка
+        const savedLang = localStorage.getItem('lang') || 'en';
+        applyLanguage(savedLang);
+
+        // переключение
+        langBtn.onclick = () => {
+            const current = localStorage.getItem('lang') || 'en';
+            const next = current === 'en' ? 'ru' : 'en';
+            applyLanguage(next);
+        };
+
+
+
+        const toggleBtn = document.getElementById('themeToggle');
+
+        function updateButton() {
+            if (document.body.classList.contains('light-theme')) {
+                toggleBtn.textContent = '☀️ Светлый';
+            } else {
+                toggleBtn.textContent = '🌙 Тёмный';
+            }
+        }
+
+        // загрузка сохранённой темы
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-theme');
+        }
+
+        updateButton();
+
+        toggleBtn.onclick = () => {
+            document.body.classList.toggle('light-theme');
+
+            if (document.body.classList.contains('light-theme')) {
+                localStorage.setItem('theme', 'light');
+            } else {
+                localStorage.setItem('theme', 'dark');
+            }
+
+            updateButton();
+        };
+
+
+        const statsBtn = document.getElementById('statsBtn');
+        const modal = document.getElementById('statsModal');
+        const closeModal = document.getElementById('closeModal');
+        const statsContent = document.getElementById('statsContent');
+
+        let statsData;
+
+        async function loadStats() {
+        try {
+            const response = await fetch('/stats');
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            statsData = await response.json();
+        } catch (error) {
+            console.error("Ошибка загрузки статистики:", error);
+        }
+        }
+
+        loadStats();
+
+        function renderStats(lang) {
+            if (!statsData) {
+                statsContent.innerHTML = 'Statistics not loaded';
+                return;
+            }
+
+            const isRU = lang === 'ru';
+
+            let html = `
+                <h3>${isRU ? 'Команды' : 'Commands'}</h3>
+                <p>${isRU ? 'Посмотреть специальности для поступления' : 'Select subjects'}: ${statsData.commands.selectSubjects}</p>
+                <p>${isRU ? 'Посмотреть место в рейтинге' : 'Check position'}: ${statsData.commands.checkPosition}</p>
+                <p>${isRU ? 'Подписаться на изменения' : 'Subscribe on changes'}: ${statsData.commands.subscribeOnChanges}</p>
+
+                <h3>${isRU ? 'Предметы' : 'Subjects'}</h3>
+            `;
+
+            for (const subject in statsData.subjects) {
+                html += `<p>${subject}: ${statsData.subjects[subject]}</p>`;
+            }
+
+            statsContent.innerHTML = html;
+        }
+
+        // открыть
+        statsBtn.onclick = () => {
+            const lang = localStorage.getItem('lang') || 'en';
+            renderStats(lang);
+            modal.classList.add('open');
+        };
+
+        // закрыть
+        closeModal.onclick = () => {
+            modal.classList.remove('open');
+        };
+
+        // закрытие по клику вне окна
+        window.onclick = (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('open');
+            }
+        };
+
+        logsBtn.onclick = () => {
+            const logs = JSON.parse(localStorage.getItem('logs') || '[]');
+
+            if (logs.length === 0) {
+                alert('No logs');
+                return;
+            }
+
+            let text = '';
+
+            logs.slice().reverse().forEach(log => {
+                text += `${log.user} — ${log.action}\n${log.time}\n\n`;
+            });
+
+            alert(text);
+        };
+    </script>
+</body>
+
+</html>

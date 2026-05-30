@@ -1,0 +1,22 @@
+body {
+    background-color: rgb(180, 180, 180);
+    color: rgb(24, 24, 24);
+    font-size: 30px;
+    font-family: sans-serif;
+}
+
+.authorization-form {
+    display: flex;
+    justify-content: center;
+}
+
+input {
+    background-color: rgb(180, 180, 180);
+    font-size: 30px;
+    border-style: none;
+    border-radius: 5px;
+    height: 45px;
+    color: rgb(70, 67, 60);
+    outline: none;
+    padding: 0 10px 0 10px;
+}
